@@ -83,10 +83,12 @@ const STYLE = `
 const escape = text => String(text).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const HEROES = /^(attack|atk|defense|def)$/i;
 const KINDS = /^(class|type)$/i;
-const NEEDS = /^(level requirement|required level|req\.? level|base level|equip level|jobs?|applicable jobs?|gender)$/i;
+const NEEDS = /^(level requirement|required level|req\.? level|(?:min(?:imum)? |max(?:imum)? )?(?:base )?level|equip level|jobs?|applicable jobs?|gender|requirements?)$/i;
 const EFFECT_LABEL = /^(effect|special effect|cure)$|bonus$/i;
 const PROSE_LABEL = /^(description|warning|note)$/i;
 const EFFECT_WORDS = /[+-]\s?\d|\d\s?%|\bLv\.?\s*\d|\bLevel\s+\d|^(enables?|increases?|decreases?|reduces?|adds?|when|chance|grants?|has a|random|auto-?casts?|recovers?|restores?|immun|indestructible|ignores?|nullif|critical|perfect)\b/i;
+// Inside renewal's "Requirement:" block, a line like these is no level, gender or class: notes, weights, copyright.
+const NOT_NEED = /\.\)?$|:|\bcan't\b/i;
 const DANGLING = /\b(of|the|a|an|to|and|or|with|for|by|on|in|at|from|when|that|is|are|has|have|will|be)$/i;
 
 /** What the client's item name tells us: "+9 [A] Bloody Gladius [3]". */
@@ -113,10 +115,23 @@ export function parseDescription(text) {
     // Wrapped lines first: the tables break sentences across entries.
     const prose = [];
     let open = false;
+    let needs = false;
     const flush = () => { open = false; };
     const entries = [];
     for (const line of lines) {
-        if (!/[\p{L}\p{N}]/u.test(line)) { flush(); continue; }
+        if (!/[\p{L}\p{N}]/u.test(line)) { flush(); needs = false; continue; }
+        // Renewal lists them on plain lines under a heading; pre-renewal writes "Level Requirement: 40" and "Jobs: ...".
+        if (/^requirements?\s*:$/i.test(line)) { flush(); needs = true; continue; }
+        if (needs && NOT_NEED.test(line)) needs = false;
+        if (needs) {
+            const level = line.match(/^((?:min(?:imum)? |max(?:imum)? )?(?:base )?level)\s+(\d.*)$/i);
+            const jobs = entries.at(-1);
+            if (level) entries.push({ label: level[1], value: level[2] });
+            else if (/^(fe)?male only;?$/i.test(line)) entries.push({ label: 'Gender', value: line });
+            else if (jobs?.label === 'Jobs') jobs.value += ' ' + line;
+            else entries.push({ label: 'Jobs', value: line });
+            continue;
+        }
         const fact = line.match(/^([\p{L}][\p{L} .'/-]{0,28}?)\s*:\s*(.*)$/u);
         if (fact && fact[2] && fact[1].split(' ').length <= 3 && fact[2].length <= 90) {
             entries.push({ label: fact[1].trim(), value: fact[2].trim() });
@@ -321,6 +336,8 @@ const statHtml = row => `<div class="dii-row${row.soft ? ' soft' : ''}${row.valu
 const section = (title, html) => html ? `<section class="dii-sec"><h4>${escape(title)}</h4>${html}</section>` : '';
 
 export default function init(parameters, api) {
+    // Falseworld draws the same windows. The client lists every enabled mod here before the first one starts.
+    if ((globalThis.ROConfig || globalThis.ROConfigLocal)?.plugins?.falseworld) return;
     const stopWindows = gameWindows(parameters, api);
     if (api?.version !== 1) throw new Error('Dynamic Item Info requires client API 1');
     const windows = new Map();

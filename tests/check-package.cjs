@@ -63,6 +63,35 @@ const check = async (label, fn) => { await fn(); results.push(label); };
         assert.deepEqual(parsed.needs.map(n => n.label), ['Level Requirement', 'Jobs']);
     });
 
+    await check('description: renewal\'s Requirement block sorts into Requirements', () => {
+        const needs = text => plugin.parseDescription(text).needs.map(n => `${n.label}=${n.value}`);
+        const line = '_______________________';
+        const sword = plugin.parseDescription(['Enables the use of Level 5 ^0000FFBash^000000.', line, '^0000CCType:^000000 One-Handed Sword', line, '^0000CCRequirement:^000000', 'Base Level 40', 'Swordsman, Merchant and Thief classes'].join('\n'));
+        assert.deepEqual(sword.needs, [{ label: 'Base Level', value: '40' }, { label: 'Jobs', value: 'Swordsman, Merchant and Thief classes' }]);
+        assert.deepEqual([sword.effects, sword.about], [['Enables the use of Level 5 Bash.'], []]);
+        assert.deepEqual(needs('Requirement:\nBase Level 45\nFemale Only\nAll Jobs except Novice'), ['Base Level=45', 'Gender=Female Only', 'Jobs=All Jobs except Novice']);
+        assert.deepEqual(needs('Requirement:\nMaximum Base Level 99\nSummoner (Doram)'), ['Maximum Base Level=99', 'Jobs=Summoner (Doram)']);
+        assert.deepEqual(needs('Requirement: None'), ['Requirement=None']);
+        assert.deepEqual(needs('Minimum Level:^339900 1^000000\nMaximum Level:^339900 99^000000'), ['Minimum Level=1', 'Maximum Level=99']);
+        // What follows the block is sorted as anywhere else.
+        const box = plugin.parseDescription('Requirement:\nBase Level 100\nWeight: 1\nThis item is not refundable.');
+        assert.deepEqual([box.needs.length, box.stats, box.about], [1, [{ label: 'Weight', value: '1' }], ['This item is not refundable.']]);
+        const after = plugin.parseDescription(`Requirement:\nNovice\n${line}\nSTR +2\nBase Level 3 heroes like it.`);
+        assert.deepEqual([after.needs.length, after.effects], [1, ['STR +2', 'Base Level 3 heroes like it.']]);
+    });
+
+    await check('falseworld: steps aside when it is on, and only then', () => {
+        const touched = config => {
+            let used = false;
+            const api = new Proxy({}, { get() { used = true; return undefined; } });
+            globalThis.ROConfig = config;
+            try { plugin.default({}, api); } catch {} finally { delete globalThis.ROConfig; }
+            return used;
+        };
+        assert.equal(touched({ plugins: { 'dynamic-item-info': {}, falseworld: { path: 'plugins/falseworld/index' } } }), false);
+        for (const config of [undefined, {}, { plugins: {} }, { plugins: { 'dynamic-item-info': {}, huntcraft: {} } }]) assert.equal(touched(config), true);
+    });
+
     await check('npc and client agree on the reply', () => {
         const parts = code.slice(code.indexOf('return "ok|'));
         const order = [...parts.matchAll(/ITEMINFO_(\w+)/g)].map(m => m[1]);

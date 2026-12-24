@@ -1,3 +1,7 @@
+# v0.8.1
+- If the Falseworld mod is on, Dynamic Item Info now steps aside by itself, so the two looks no longer mix. Switch Falseworld off and it's back, with your settings.
+- Fixed on renewal: an item's base level and classes now show under Requirements. The level used to land under Effects and the classes in the description.
+
 # v0.8.0
 - The chat box is in the new look: translucent glass so gameplay stays visible, gold sender names, and a corner grip to resize its width (360-900px). Every tab, filter, command and keyboard shortcut still works, and the game's own vertical resize is untouched.
 - Light theme chat is near-opaque cream, and every message colour the game uses (party, guild, whispers, system, errors...) is swapped for a darker tone of the same channel that reads on it. Midnight keeps the game's own colours on a navy that stays readable over bright ground.

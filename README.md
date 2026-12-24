@@ -27,9 +27,13 @@ Each release is built by this repository's workflow from the commit it names, af
 - **The game windows:** every restyled window keeps the client's own slots, rows and handlers, so using, equipping, dragging and raising stats work as in the game. The mod lays them out with a stylesheet in each window's shadow root and adds its own toolbar to the Inventory. Some buttons (Apply, Reset, Buy, Sell, Cancel, OK) draw their label into their own picture rather than as text; those are hidden and redrawn as real text instead. It reads item names from the client's own hover label and item data from its own drag payload, and sends nothing.
 - **Refine rules:** the rows follow rAthena's `status_calc_pc`. The window says so when a value isn't counted, such as Grade's extra refine bonus.
 
+## With Falseworld
+
+[Falseworld](https://github.com/tonspri/falseworld) draws the same windows. When it is switched on, this mod does nothing: the client lists every enabled mod in `ROConfig.plugins` before the first one starts, and `client/index.js` looks there first.
+
 ## Limits
 
-See the [mod's README](mod/README-v0.8.0.md#known-limits).
+See the [mod's README](mod/README-v0.8.1.md#known-limits).
 
 ## License
 

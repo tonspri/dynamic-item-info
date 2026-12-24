@@ -1,6 +1,6 @@
-# Dynamic Item Info v0.8.0
+# Dynamic Item Info v0.8.1
 
-Turns the item information window into clear sections: live stats, refine values now and at the next level, a labelled comparison with what you have equipped, the copies you carry and their restrictions, effects, random options, cards you can expand, and whether your level meets the requirements. Works on any item the game shows you, and keeps the game's own art, buttons and full description. The Inventory, Equipment, Status, Skill Tree, Party, Guild, Basic Info, the chat box, the skill bar and the Escape and settings menus get the same look, with search, sort, a list view, a weight bar and a light or midnight theme; the chat box is also resizable in width and stays translucent over gameplay. Every other game window gets the matching title bar and frame. Renewal and pre-renewal.
+Turns the item information window into clear sections: live stats, refine values now and at the next level, a labelled comparison with what you have equipped, the copies you carry and their restrictions, effects, random options, cards you can expand, and whether your level meets the requirements. Works on any item the game shows you, and keeps the game's own art, buttons and full description. The Inventory, Equipment, Status, Skill Tree, Party, Guild, Basic Info, the chat box, the skill bar and the Escape and settings menus get the same look, with search, sort, a list view, a weight bar and a light or midnight theme; the chat box is also resizable in width and stays translucent over gameplay. Every other game window gets the matching title bar and frame. If the Falseworld mod is on, this mod steps aside, because both draw the same windows. Renewal and pre-renewal.
 
 ## How to use it
 Enable the mod, restart the game, then open any item's information as usual. There is nothing else to set up.
@@ -30,6 +30,9 @@ Enable the mod, restart the game, then open any item's information as usual. The
 
 ## How it reads items
 The sections come from what the game already shows in the window, plus a small read-only server command for base values and your level. A line it can't place stays readable as plain text. If the server doesn't answer, the window still shows everything from the item's description.
+
+## With Falseworld
+Falseworld draws the same windows. When it's switched on, this mod does nothing in the game, including the item window's sections, and it still shows as on in Settings → Mods. Switch Falseworld off and press Apply & restart, and this mod is back with the settings you had.
 
 ## Known limits
 - Refine values come from the game's standard refine tables. A mod that changes those tables won't show here.
